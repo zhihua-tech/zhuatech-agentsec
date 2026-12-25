@@ -18,7 +18,9 @@ function logout() { auth.logout(); router.push('/login') }
     <aside>
       <div class="brand"><div class="brand-mark">ZH</div><div><b>知华 {{ domain.code }}</b><small>{{ domain.systemName }}</small></div></div>
       <div class="line-card" v-if="mode === 'shopfloor'"><span>{{ domain.fieldContextLabel }}</span><b>{{ domain.fieldWorkspace }}</b><small>{{ domain.fieldContext }}</small></div>
-      <nav><router-link v-for="m in menus" :key="m[0]" :to="m[0]"><AppIcon :name="m[1]"/><span>{{ m[2] }}</span><em v-if="m[3]">{{ m[3] }}</em></router-link></nav>
+      <nav>
+        <router-link :to="mode==='shopfloor'?'/shopfloor/permits':'/admin/permits'"><AppIcon name="order"/><span>工具授权单</span></router-link>
+        <router-link v-for="m in menus" :key="m[0]" :to="m[0]"><AppIcon :name="m[1]"/><span>{{ m[2] }}</span><em v-if="m[3]">{{ m[3] }}</em></router-link></nav>
       <div class="aside-foot"><span>社区源码版 · v1.0.0</span><a href="https://www.zhuatech.cn/" target="_blank">www.zhuatech.cn</a></div>
     </aside>
     <main>

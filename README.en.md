@@ -1,5 +1,13 @@
 [简体中文](README.md) | **English**
 
+## Revision-bound tool permits
+
+After a backup run Flyway through V2__tool_permits.sql. The permit desk is in both operator and administrative navigation. Unlike the rule simulator, the server owns the scope, expiry, actor and quota. Approval requires a separate QUALITY or ADMIN login. Staff can only access their own tickets. Reviewers see all applications. No tenant boundary is implied.
+
+Use POST /api/agentsec/permits with externalNo, agent, toolKey, releaseTag, resource, operation, quota, minutes and justification. The validity period starts when the request is submitted. READ is limited to 50 uses and 1,440 minutes; WRITE/REMOVE are limited to one use and 60 minutes. Review using POST /api/agentsec/permits/{id}/review with action, version (current permit revision) and note. GET the same ticket without /review for active options and paginated history.
+
+The owner's trusted client sends a fresh sequenceNo and the exact agent, toolKey, releaseTag, resource and operation to POST /api/agentsec/permits/{id}/check before use. This consumes one credit on ALLOW; retries are denied. See PermitRequestTests. Only act on HTTP 200 with a fresh explicit ALLOW. A failure or missing response is never a grant. The client must authenticate the actual tool version and mandatory downstream access checks. No remote tools, credentials or side effects are provided. Keep secrets out of identifiers and review notes.
+
 ## AGENTSEC · Period-to-period exception review
 
 **Shared workstations:** Select **结束本次核算** to clear inputs, baseline, results and credentials from this tab. This does not log out of the main application. Access denial also clears the workspace. Remove any downloaded files separately.
