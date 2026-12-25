@@ -70,4 +70,33 @@ public class OperationsController {
           .body(Map.of("success", false, "message", ex.getMessage()));
     }
   }
+
+  /** 按业务编号对照前后批次，不持久化原始输入。 */
+  @PostMapping("/movement")
+  public ResponseEntity<?> movement(HttpServletRequest request, Authentication principal) {
+    authorize(principal);
+    try {
+      byte[] bytes = request.getInputStream().readNBytes(262145);
+      if (bytes.length > 262144) throw new IllegalArgumentException("请求体不能超过256KiB");
+      String raw = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(bytes)).toString();
+      return ResponseEntity.ok()
+          .cacheControl(CacheControl.noStore())
+          .body(
+              Map.of(
+                  "success",
+                  true,
+                  "message",
+                  "两期对照完成；未变更业务记录",
+                  "data",
+                  OpsInput.safe(ReviewDelta.review(service, raw))));
+    } catch (java.io.IOException ex) {
+      return ResponseEntity.badRequest()
+          .cacheControl(CacheControl.noStore())
+          .body(Map.of("success", false, "message", "请求体读取失败或不是有效UTF-8"));
+    } catch (IllegalArgumentException ex) {
+      return ResponseEntity.badRequest()
+          .cacheControl(CacheControl.noStore())
+          .body(Map.of("success", false, "message", ex.getMessage()));
+    }
+  }
 }
